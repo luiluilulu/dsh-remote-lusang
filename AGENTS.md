@@ -109,7 +109,7 @@ fallback/reconnect 等核心状态机。纯展示 UI、文案、样式、非关�
 
 ## 文档规范
 
-- 调试/验收截图、录屏不提交到仓库；本地留档用已忽略的 `artifacts/` 或 `docs/screenshots/`。
+- 调试/验收截图、录屏不提交到仓库；本地留档用已忽略的 `artifacts/` 或 `docs/screenshots/`。临时脚本、交接文档、APK/构建产物、会话导出同样只放 `artifacts/`，禁止写到桌面或共享父目录顶层（2026-11-29 已把桌面上 16 个 DSH 相关文件整理到 `artifacts/desktop-cleanup-2026-11-29/`）。
 - 对外发布说明与 CHANGELOG 只写用户可感知的功能、修复、兼容性与贡献者；不附测试数量、构建命令、
   bundle 校验、未验收清单或构建警告。
 - 入口：`README.md`（英文默认，与 `README.en.md` 一致）、`README.zh.md`、`AGENTS.md`（本文件）、
