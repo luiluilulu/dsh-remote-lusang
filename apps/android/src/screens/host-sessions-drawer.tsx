@@ -341,8 +341,21 @@ export function HostSessionsDrawer({
       return
     }
 
+    // The drawer can initially contain only Harness projects. Never create a
+    // Codex thread in a directory borrowed from a different backend.
+    if (target === 'codex') {
+      await refreshWorkspaces(target)
+      const current = useAppStore.getState()
+      if (current.selectedDevice?.deviceId !== deviceId || current.connection.phase !== 'connected'
+        || current.workspaceCatalog?.backend !== target || current.workspaceCatalog.loading) return
+      if (current.workspaceCatalog.error) {
+        Alert.alert(strings.common.unavailable, current.workspaceCatalog.error)
+        return
+      }
+    }
     let success = false
-    const targetSessions = sessions.filter(s => (s.backend ?? 'harness') === target && !archivedIds.includes(s.sessionId))
+    const current = useAppStore.getState()
+    const targetSessions = current.sessions.filter(s => (s.backend ?? 'harness') === target && !current.archivedSessionIds.includes(s.sessionId))
     if (targetSessions.length > 0) {
       const latest = [...targetSessions].sort((a, b) => b.updatedAt - a.updatedAt)[0]
       if (latest) {
@@ -350,7 +363,12 @@ export function HostSessionsDrawer({
         success = true
       }
     } else {
-      const targetWs = workspaces.find(w => (w.backend ?? 'harness') === target)?.workspaceId
+      const targetWs = current.workspaces.find(w => (w.backend ?? 'harness') === target && (target !== 'codex' || w.path))?.workspaceId
+      if (target === 'codex' && !targetWs) {
+        setBackend(target)
+        setCreateWorkspaceOpen(true)
+        return
+      }
       success = await createSession(targetWs, target)
     }
 
@@ -366,7 +384,7 @@ export function HostSessionsDrawer({
     } else {
       Alert.alert(
         strings.common.unavailable ?? '切换失败',
-        `无法切换到 ${harnessDisplayName(target)} 对话，请稍后重试。`,
+        useAppStore.getState().error || `无法切换到 ${harnessDisplayName(target)} 对话，请稍后重试。`,
       )
     }
   }
