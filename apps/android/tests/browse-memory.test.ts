@@ -22,6 +22,25 @@ const session = (updatedAt: number): RemoteSession => ({sessionId:'codex:s',nati
 beforeEach(() => {vi.useFakeTimers(); files.clear(); keys.clear()})
 afterEach(() => {vi.clearAllTimers(); vi.useRealTimers()})
 
+it('keeps subagent routing distinct from forks after reloading the catalog and entries', async () => {
+  const a = await load()
+  const fork = {...session(3), parentSessionId: 'codex:root'}
+  const sub = {...fork, sessionId: 'codex:sub', nativeId: 'sub', origin: 'subagent' as const}
+  a.saveBrowseCatalog('host', [], [sub, fork])
+  for (const item of [sub, fork]) a.updateBrowseEntry('host', item.sessionId, {session: item})
+  await a.flushBrowseMemory()
+  const b = await load(), state = b.useBrowseMemory.getState()
+  for (const item of [sub, fork]) {
+    const entry = state.entries[b.browseKey('host', item.sessionId)]!.session!
+    const listed = state.catalogs.host!.sessions.find(s => s.sessionId === item.sessionId)!
+    for (const cached of [entry, listed]) {
+      expect(cached.parentSessionId).toBe('codex:root')
+      expect(cached.origin).toBe(item.origin)
+    }
+  }
+  await b.clearBrowseMemory()
+})
+
 it('restores encrypted scoped drafts and sanitized message snapshots without raw image bytes or execution authority', async () => {
   const a = await load()
   const scope = a.browseScope({config:{baseUrl:'https://example.com',account:'a'},selectedDevice:{deviceId:'host',identityKey:'key'}} as never)
