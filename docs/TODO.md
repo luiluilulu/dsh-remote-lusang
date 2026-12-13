@@ -7,9 +7,9 @@
 - [x] 草稿继续按会话加密保存并随切后台落盘；七种语言新增离线发送提示。
 - [ ] 真机/跨设备验收：断网继续编辑、切后台与杀进程后草稿恢复、重连后手动发送一次、离线点击发送无副作用、TalkBack 与大字体；Bot 模式草稿不落盘的差异需在说明中保留。
 
-更新日期：2026-11-05。当前源码版本为 `0.6.3`，Android `versionCode 71`，Expo iOS `buildNumber 71`；Tag、npm 与 GitHub Release 状态以实际发布结果为准。
+2026-12-13 核对 [根包配置](../package.json) 与 [Expo 配置](../apps/android/app.json)。根包版本为 `0.6.4`，Expo 版本为 `0.6.4-own.15`，Android `versionCode 86`，iOS `buildNumber 16`；Tag、npm 与 GitHub Release 状态以实际发布结果为准。
 
-最近一次构建验证见 [AGENTS.md 的 0.5.20 合并后重建记录](../AGENTS.md#post-merge-0520-rebuild-2026-10-27)：全仓 check、847 tests、串行生产 build（含 Android Hermes）、DSH bundle 与打包检查通过。这是既有验证记录，本轮文档清理未重新运行；未新增 APK、原生真机或跨设备验收。Metro noble/hashes exports fallback 警告仍保留。
+历史构建验证见 [AGENTS.md 的 0.5.20 合并后重建记录](../AGENTS.md#post-merge-0520-rebuild-2026-10-27)：全仓 check、847 tests、串行生产 build（含 Android Hermes）、DSH bundle 与打包检查通过。这是既有验证记录，本轮文档清理未重新运行；未新增 APK、原生真机或跨设备验收。Metro noble/hashes exports fallback 警告仍保留。
 
 Harness `0.2.2-rc.1` 为开发基线（Node.js `>=24.9`）。保留 `0.2.1-rc.5`、`0.2.0-rc.2` / rc.1 的官方 Typert Session V3。
 peer range 接纳 `0.2.1` 与 `0.2.2` 预发布版。0.2.2 的 runtime 适配范围与验证边界见兼容性说明。
