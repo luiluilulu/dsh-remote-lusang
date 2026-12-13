@@ -1,3 +1,15 @@
+## 0.6.4-own.16 — Unreleased / 未发布
+
+### English
+
+- Android adds **Direct only** under Settings → Connection method. Initial connections and retries use LAN or P2P. If neither works, the app reports a failure. Choose Automatic to allow TURN and server relay again.
+- Restored subagent sessions retain their parent routing information.
+
+### 中文
+
+- Android 在设置的「连接方式」中新增「仅直连」。首次连接和重连都只尝试局域网或 P2P。直连失败时会提示原因，切回「自动」即可重新允许 TURN 和服务器转发。
+- 从缓存恢复子代理会话时保留父会话信息，避免发送消息时找错会话。
+
 ## 0.6.4-own.15 — 2026-11-25
 
 Android build 86. 从上游精选修复（不整包合并）。

@@ -691,6 +691,27 @@ describe('AdaptiveTransport capability negotiation', () => {
     })
   })
 
+  it('rejects direct-only ICE timeout even when both relays are available', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('WebSocket', FakeWebSocket)
+    const transport = createAdaptiveTransport({
+      rtcFactory: stalledRtc().factory,
+      preferredTransports: ['lan', 'p2p'],
+      negotiateTimeoutMs: 1000,
+    })
+    const failed = expect(transport.connect()).rejects.toThrow()
+    const socket = FakeWebSocket.latest!
+    socket.open()
+    socket.receive(helloAck({ capabilities: ['transport.p2p', 'transport.turn', 'transport.relay'] }))
+    socket.receive(createControlFrame('connect.accepted', { connectionId: 'connection-1' }))
+    await vi.advanceTimersByTimeAsync(1500)
+    await failed
+    expect(lastSentPayload(socket, 'connect.request').preferredTransports).toEqual(['p2p'])
+    expect(socket.sent.some(frame => JSON.parse(frame).type === 'transport.selected')).toBe(false)
+    expect(transport.getStats().connected).toBe(false)
+    await transport.close()
+  })
+
   it('constrains TURN-only ICE, preserves automatic ICE, and keeps Relay fallback', async () => {
     await runScenarios([
       { name: 'TURN-only', preferred: ['turn', 'relay'] as const, policy: 'relay' },
