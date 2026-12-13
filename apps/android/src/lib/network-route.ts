@@ -1,3 +1,5 @@
+import type { TransportPreference } from '../types'
+
 export type NetworkRoute = 'local' | 'remote' | 'unknown'
 
 export type PreferredTransport = 'lan' | 'p2p' | 'turn' | 'relay'
@@ -40,4 +42,16 @@ export function initialProbeTransports(preferredTransports: readonly PreferredTr
   // (LAN/P2P), so TURN and Relay disappeared from the UI even though they
   // remained active fallbacks in the transport state machine.
   return [...preferredTransports]
+}
+
+/** A direct-only choice takes priority over stale recovery hints. */
+export async function connectionRoutes(
+  preference: TransportPreference,
+  relayRequested: boolean,
+  automatic: () => Promise<PreferredTransport[]>,
+): Promise<PreferredTransport[]> {
+  if (preference === 'direct') return ['lan', 'p2p']
+  if (relayRequested || preference === 'relay') return ['relay']
+  if (preference === 'turn') return ['turn', 'relay']
+  return automatic()
 }

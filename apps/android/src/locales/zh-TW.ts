@@ -583,7 +583,7 @@ const zhTW = {
     hourUnit: '小時',
   },
   time: { unavailable: '更新時間不可用', lastSeenUnavailable: '活躍時間不可用', lastActive: (value: string) => `${value}活躍`, now: '剛剛', justNow: '剛剛更新', minutesAgo: (n: number) => `${n} 分鐘前`, hoursAgo: (n: number) => `${n} 小時前`, updatedSuffix: '更新', locale: 'zh-TW' },
-  transport: { auto: "自動（推薦）", autoDescription: "LAN / P2P 優先，TURN → Relay 逐級回退。", turn: "TURN 中轉", turnDescription: "略過直連，TURN 優先，Relay 回退。", relay: "伺服器轉發", relayDescription: "僅透過伺服器 Relay 連線。" },
+  transport: { direct: "僅直連", directDescription: "只用區域網路或 P2P，失敗時不轉發。", directFailure: "直連失敗，未使用中繼。", auto: "自動（推薦）", autoDescription: "LAN / P2P 優先，TURN → Relay 逐級回退。", turn: "TURN 中轉", turnDescription: "略過直連，TURN 優先，Relay 回退。", relay: "伺服器轉發", relayDescription: "僅透過伺服器 Relay 連線。" },
   workspaces: {
     loadFailed: '工作區載入失敗',
     offlineBody: '重新連線電腦後，即可檢視工作區和對話。',

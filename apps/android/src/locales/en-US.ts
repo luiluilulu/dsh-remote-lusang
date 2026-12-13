@@ -585,7 +585,7 @@ const enUS = {
     hourUnit: 'hours',
   },
   time: { unavailable: 'Update time unavailable', lastSeenUnavailable: 'Active time unavailable', lastActive: (value: string) => `Active ${value}`, now: 'just now', justNow: 'Updated just now', minutesAgo: (n: number) => `${n} min ago`, hoursAgo: (n: number) => `${n} hr ago`, updatedSuffix: '', locale: 'en-US' },
-  transport: { auto: "Automatic (recommended)", autoDescription: "Direct or TURN; server relay on failure.", turn: "TURN relay", turnDescription: "TURN only; server relay on failure.", relay: "Server relay", relayDescription: "No direct or TURN; all data via server." },
+  transport: { direct: "Direct only", directDescription: "LAN or P2P without TURN or server relay.", directFailure: "Direct connection failed. No relay was used.", auto: "Automatic (recommended)", autoDescription: "Direct or TURN; server relay on failure.", turn: "TURN relay", turnDescription: "TURN only; server relay on failure.", relay: "Server relay", relayDescription: "No direct or TURN; all data via server." },
   workspaces: {
     loadFailed: 'Could not load workspaces',
     offlineBody: 'Reconnect to your computer to view workspaces and conversations.',

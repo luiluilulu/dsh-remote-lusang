@@ -143,7 +143,7 @@ async function loadWorkspaceShortcuts(key: string): Promise<WorkspaceShortcut[]>
 
 export async function loadTransportPreference(): Promise<import('../types').TransportPreference> {
   const stored = await readJson<{ value: import('../types').TransportPreference }>(KEYS.transportPreference)
-  if (stored?.value === 'turn' || stored?.value === 'relay') return stored.value
+  if (stored?.value === 'direct' || stored?.value === 'turn' || stored?.value === 'relay') return stored.value
   return 'auto'
 }
 

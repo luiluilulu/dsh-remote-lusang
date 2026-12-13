@@ -2,6 +2,7 @@ import { runScenarios } from '../../../scripts/test-scenarios.mjs'
 import { describe, expect, it } from 'vitest'
 import {
   automaticPreferredTransports,
+  connectionRoutes,
   initialProbeTransports,
   networkRouteForNativeType,
   shouldReconnectForNetworkRoute,
@@ -50,4 +51,11 @@ describe('automatic transport routing', () => {
     expect(shouldReconnectForNetworkRoute('local', 'unknown')).toBe(false)
     expect(shouldReconnectForNetworkRoute('local', 'local')).toBe(false)
   })
+})
+
+it('never falls back to TURN or relay during direct-only recovery', async () => {
+  for (const downgrade of [false, true]) {
+    const routes = await connectionRoutes('direct', downgrade, async () => ['turn', 'relay'])
+    expect(initialProbeTransports(routes)).toEqual(['lan', 'p2p'])
+  }
 })

@@ -13,7 +13,7 @@ afterEach(() => vi.restoreAllMocks())
 describe('explicit transport selection', () => {
   it('clears automatic downgrade and retires an active attempt before reconnecting', async () => {
     await runScenarios((['connected', 'connecting', 'reconnecting', 'offline', 'disconnected'] as const).flatMap(phase =>
-      (['auto', 'turn', 'relay'] as const).map(preference => ({ name: `${phase} -> ${preference}`, run: async () => {
+      (['auto', 'direct', 'turn', 'relay'] as const).map(preference => ({ name: `${phase} -> ${preference}`, run: async () => {
         storage.saveTransportPreference.mockClear()
         const active = ['connected', 'connecting', 'reconnecting'].includes(phase)
         const runtime = {

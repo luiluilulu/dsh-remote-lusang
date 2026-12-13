@@ -1,6 +1,7 @@
 import { browseScope, useBrowseMemory } from '../services/browse-memory'
 import { friendlyError, isSessionAuthError } from '../lib/errors'
-import { initialProbeTransports } from '../lib/network-route'
+import { stunOnlyIceServers } from '@dsh-remote/webrtc'
+import { connectionRoutes, initialProbeTransports } from '../lib/network-route'
 import { strings as zhCN } from '../locales/i18n'
 import { resolveAutomaticPreferredTransports } from '../services/network-route'
 import { serverSession } from '../services/server-session'
@@ -68,12 +69,10 @@ export function createConnectionActions({ get, set, runtime }: SessionAccess): P
         const { api, credentials } = await serverSession.authenticate(config.baseUrl, identity)
         const preference = get().transportPreference
         const relayOnlyActive = (get().relayOnlyUntil ?? 0) > Date.now()
-        const forceRelay = options.forceRelay === true || preference === 'relay' || relayOnlyActive
-        const preferredTransports = forceRelay
-          ? ['relay'] as const
-          : preference === 'turn'
-            ? ['turn', 'relay'] as const
-            : await resolveAutomaticPreferredTransports()
+        const direct = preference === 'direct'
+        const preferredTransports = await connectionRoutes(preference,
+          options.forceRelay === true || relayOnlyActive, resolveAutomaticPreferredTransports)
+        const forceRelay = preferredTransports.length === 1 && preferredTransports[0] === 'relay'
         if (generation !== runtime.connectionGeneration) return false
         set({ connectionStage: 'transport', connectionProbeOrder: initialProbeTransports(preferredTransports) })
         await runtime.connection.connect(
@@ -84,10 +83,14 @@ export function createConnectionActions({ get, set, runtime }: SessionAccess): P
           frame => runtime.enqueueMuxFrame(generation, frame),
           {
             refreshAccessToken: async () => (await serverSession.authenticate(config.baseUrl, identity)).credentials.accessToken,
-            fetchIceServers: async connectionId => api.turnCredentials(connectionId),
+            fetchIceServers: async connectionId => {
+              const servers = await api.turnCredentials(connectionId)
+              return direct ? stunOnlyIceServers(servers) : servers
+            },
             preferredTransports: [...preferredTransports],
             forceRelay,
             onWebRtcFallback: () => {
+              if (direct) return
               if (generation !== runtime.connectionGeneration) return
               // Repeated negotiation failures on this host: remember to go
               // straight to the relay data plane for a while.
@@ -125,7 +128,7 @@ export function createConnectionActions({ get, set, runtime }: SessionAccess): P
                 // network case: remember relay-only for a while so recovery
                 // reconnects instantly over the relay instead of re-climbing
                 // LAN -> P2P -> TURN every time.
-                if (closeOptions?.lastTransport === 'lan' || closeOptions?.lastTransport === 'p2p' || closeOptions?.lastTransport === 'turn') {
+                if (!direct && (closeOptions?.lastTransport === 'lan' || closeOptions?.lastTransport === 'p2p' || closeOptions?.lastTransport === 'turn')) {
                   set({ relayOnlyUntil: Date.now() + RELAY_DOWNGRADE_MS })
                 }
                 set({
@@ -183,7 +186,8 @@ export function createConnectionActions({ get, set, runtime }: SessionAccess): P
           await get().requireReauth(friendlyError(error))
           return false
         }
-        const message = friendlyError(error)
+        const directFailure = failedStage === 'transport' && get().transportPreference === 'direct'
+        const message = directFailure ? zhCN.transport.directFailure + ' ' + friendlyError(error) : friendlyError(error)
         const errorCode = error instanceof Error && typeof (error as Error & { code?: unknown }).code === 'string'
           ? (error as Error & { code: string }).code
           : undefined
@@ -202,7 +206,7 @@ export function createConnectionActions({ get, set, runtime }: SessionAccess): P
             ...(retryable !== undefined ? { retryable } : {}),
           },
           connectionStage: undefined,
-          ...(failedStage === 'transport' ? { relayOnlyUntil: Date.now() + RELAY_DOWNGRADE_MS } : {}),
+          ...(failedStage === 'transport' && !directFailure ? { relayOnlyUntil: Date.now() + RELAY_DOWNGRADE_MS } : {}),
           codexAvailable: false,
           cursorAvailable: false,
           antigravityAvailable: false,

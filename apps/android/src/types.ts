@@ -484,7 +484,7 @@ export interface PairLink {
 }
 
 /** Client-side transport routing preference (mirrors the Web Remote console). */
-export type TransportPreference = 'auto' | 'turn' | 'relay'
+export type TransportPreference = 'auto' | 'direct' | 'turn' | 'relay'
 
 export interface TransportPreferenceOption {
   value: TransportPreference
@@ -495,6 +495,7 @@ export interface TransportPreferenceOption {
 export function transportPreferenceOptions(): TransportPreferenceOption[] {
   return [
     { value: 'auto', name: zhCN.transport.auto, description: zhCN.transport.autoDescription },
+    { value: 'direct', name: zhCN.transport.direct, description: zhCN.transport.directDescription },
     { value: 'turn', name: zhCN.transport.turn, description: zhCN.transport.turnDescription },
     { value: 'relay', name: zhCN.transport.relay, description: zhCN.transport.relayDescription },
   ]

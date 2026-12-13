@@ -32,7 +32,7 @@ afterEach(() => { recovery.setActive(false); vi.useRealTimers() })
 
 describe('foreground carrier recovery', () => {
   it('bounds retries and preserves explicit transport choices', async () => {
-    await runScenarios(['auto', 'turn', 'relay'].map(preference => ({ name: preference, run: async () => {
+    await runScenarios(['auto', 'direct', 'turn', 'relay'].map(preference => ({ name: preference, run: async () => {
       state.transportPreference = preference as RecoveryState['transportPreference']
       offline()
       recovery.update()
