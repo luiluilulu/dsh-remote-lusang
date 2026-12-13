@@ -1,3 +1,8 @@
+## 0.6.4-own.16.1 — 2026-12-13
+
+- Android loads Codex projects before switching platforms and shows the reported error if the switch fails.
+- Android 切换到 Codex 时先加载项目和会话，避免误用 DeepSeek 工作目录。没有可用项目时打开工作区选择界面，切换失败时优先显示具体原因。
+
 ## 0.6.4-own.16 — 2026-12-13
 
 ### English
