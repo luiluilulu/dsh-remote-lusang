@@ -43,8 +43,8 @@ import {
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
-    dshRemote: HostPluginRuntime
-    dshRemoteClient: ClientModeRuntime
+    dsHarnessRemote: HostPluginRuntime
+    dsHarnessRemoteClient: ClientModeRuntime
     typertGateway: TypertGatewayLike
   }
 }
@@ -329,18 +329,18 @@ async function activate(
   let startup: Promise<void> | undefined
   let replacement: Promise<{ client: ClientModeRuntime | undefined; host: HostPluginRuntime }> | undefined
   const syncOptionalService = (
-    serviceName: 'dshRemote' | 'dshRemoteClient',
+    serviceName: 'dsHarnessRemote' | 'dsHarnessRemoteClient',
     value: HostPluginRuntime | ClientModeRuntime,
     owned: boolean,
   ) => {
     try {
-      if (serviceName === 'dshRemote') {
-        if (owned) ctx.dshRemote = value as HostPluginRuntime
-        else ctx.provide('dshRemote', value as HostPluginRuntime)
+      if (serviceName === 'dsHarnessRemote') {
+        if (owned) ctx.dsHarnessRemote = value as HostPluginRuntime
+        else ctx.provide('dsHarnessRemote', value as HostPluginRuntime)
       } else if (owned) {
-        ctx.dshRemoteClient = value as ClientModeRuntime
+        ctx.dsHarnessRemoteClient = value as ClientModeRuntime
       } else {
-        ctx.provide('dshRemoteClient', value as ClientModeRuntime)
+        ctx.provide('dsHarnessRemoteClient', value as ClientModeRuntime)
       }
       return true
     } catch {
@@ -378,9 +378,9 @@ async function activate(
       clientRuntime = fresh.clientRuntime
       clientActive = clientRuntime !== undefined
       controlRuntime?.clearStartupFailure()
-      hostServiceProvided = syncOptionalService('dshRemote', runtime, hostServiceProvided)
+      hostServiceProvided = syncOptionalService('dsHarnessRemote', runtime, hostServiceProvided)
       if (clientRuntime !== undefined) {
-        clientServiceProvided = syncOptionalService('dshRemoteClient', clientRuntime, clientServiceProvided)
+        clientServiceProvided = syncOptionalService('dsHarnessRemoteClient', clientRuntime, clientServiceProvided)
       }
       if (connection !== undefined) updateChecker.start()
       return { client: clientRuntime, host: runtime }
@@ -406,10 +406,10 @@ async function activate(
   }
 
   if (runtime !== undefined) {
-    hostServiceProvided = syncOptionalService('dshRemote', runtime, hostServiceProvided)
+    hostServiceProvided = syncOptionalService('dsHarnessRemote', runtime, hostServiceProvided)
   }
   if (clientRuntime !== undefined) {
-    clientServiceProvided = syncOptionalService('dshRemoteClient', clientRuntime, clientServiceProvided)
+    clientServiceProvided = syncOptionalService('dsHarnessRemoteClient', clientRuntime, clientServiceProvided)
   }
   await disableLegacyLoaderEntries(ctx, logger)
   await ctx.effect(async () => {

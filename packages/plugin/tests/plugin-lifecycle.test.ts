@@ -41,7 +41,7 @@ describe('Cordis plugin lifecycle', () => {
     ctx.provide('connection', connection())
     const fiber = await ctx.plugin(remotePlugin, { ...disabledAgentDomains, deviceName: 'Cordis ownership test host' })
     try {
-      await vi.waitFor(() => expect(ctx.dshRemote.currentIdentity()).toBeDefined())
+      await vi.waitFor(() => expect(ctx.dsHarnessRemote.currentIdentity()).toBeDefined())
       expect(update.mock.calls).toEqual([['owned', { disabled: true }]])
       expect(entries.map(entry => [entry.id, entry.options.disabled])).toEqual([
         ['current', false], ['foreign', false], ['foreign-null', null], ['foreign-disabled', true],
@@ -83,9 +83,9 @@ describe('Cordis plugin lifecycle', () => {
     ctx.provide('connection', connection())
     const fiber = await ctx.plugin(remotePlugin, config)
     try {
-      await vi.waitFor(() => { expect(ctx.get('dshRemote')).toBeDefined() })
+      await vi.waitFor(() => { expect(ctx.get('dsHarnessRemote')).toBeDefined() })
       expect(register).toHaveBeenCalledOnce()
-      expect(ctx.dshRemoteClient.status().serverUrl).toBe('https://legacy.example.com')
+      expect(ctx.dsHarnessRemoteClient.status().serverUrl).toBe('https://legacy.example.com')
       // Nested entry Config must survive: schemastery resolves `loopback` and
       // `acp` to default-only containers, which previously overwrote the entry
       // Config when it was merged as a flat layer on read.
@@ -133,8 +133,8 @@ describe('Cordis plugin lifecycle', () => {
     const fiber = await ctx.plugin(remotePlugin, config)
     const call = (endpoint: string, payload: unknown = {}) => handler(endpoint, payload, new AbortController().signal)
     try {
-      await vi.waitFor(() => { expect(ctx.dshRemoteClient.status().serverUrl).toBe(config.serverUrl) })
-      const oldHost = ctx.dshRemote, oldClient = ctx.dshRemoteClient
+      await vi.waitFor(() => { expect(ctx.dsHarnessRemoteClient.status().serverUrl).toBe(config.serverUrl) })
+      const oldHost = ctx.dsHarnessRemote, oldClient = ctx.dsHarnessRemoteClient
       const hostClose = vi.spyOn(oldHost, 'close'), clientClose = vi.spyOn(oldClient, 'close')
       const pending = call('client.account.providers')
       await vi.waitFor(() => { expect(oldRequestSignal).toBeDefined() })
@@ -145,14 +145,14 @@ describe('Cordis plugin lifecycle', () => {
       await expect(pending).resolves.toMatchObject({ ok: false })
       expect(hostClose).toHaveBeenCalledOnce()
       expect(clientClose).toHaveBeenCalledOnce()
-      expect(ctx.dshRemote).not.toBe(oldHost)
-      expect(ctx.dshRemoteClient).not.toBe(oldClient)
-      expect(ctx.dshRemote.currentIdentity().deviceId).not.toBe(oldHost.currentIdentity().deviceId)
+      expect(ctx.dsHarnessRemote).not.toBe(oldHost)
+      expect(ctx.dsHarnessRemoteClient).not.toBe(oldClient)
+      expect(ctx.dsHarnessRemote.currentIdentity().deviceId).not.toBe(oldHost.currentIdentity().deviceId)
       await expect(call('status')).resolves.toMatchObject({ ok: true, value: { serverUrl: 'https://new.example.com' } })
       await expect(call('client.account.providers')).resolves.toMatchObject({ ok: true, value: [{ id: 'github' }] })
-      const newHost = ctx.dshRemote
+      const newHost = ctx.dsHarnessRemote
       await call('settings.server.set', { serverUrl: 'https://new.example.com' })
-      expect(ctx.dshRemote).toBe(newHost)
+      expect(ctx.dsHarnessRemote).toBe(newHost)
       expect(requests.filter(url => url === 'https://new.example.com/api/v1/auth/oauth/providers')).toHaveLength(1)
     } finally {
       await fiber.dispose()
@@ -166,7 +166,7 @@ describe('Cordis plugin lifecycle', () => {
 
     expect(fiber.state).toBe(2)
     expect(fiber.inject).toEqual({})
-    expect(ctx.get('dshRemote')).toBeUndefined()
+    expect(ctx.get('dsHarnessRemote')).toBeUndefined()
 
     await fiber.dispose()
     await ctx.fiber.dispose()
@@ -185,7 +185,7 @@ describe('Cordis plugin lifecycle', () => {
     ctx.provide('typertGateway', typertGateway())
     ctx.provide('connection', connection(() => {
       try {
-        ctx.dshRemote.currentIdentity()
+        ctx.dsHarnessRemote.currentIdentity()
         identityReadyWhenControlRegistered = true
       } catch {
         identityReadyWhenControlRegistered = false
@@ -194,18 +194,18 @@ describe('Cordis plugin lifecycle', () => {
     const fiber = await ctx.plugin(remotePlugin, { ...disabledAgentDomains, deviceName: 'Cordis test host' })
 
     await vi.waitFor(() => {
-      expect(ctx.dshRemote.currentIdentity()).toMatchObject({ name: 'Cordis test host' })
-      expect(ctx.dshRemote.diagnostics()).toMatchObject({
+      expect(ctx.dsHarnessRemote.currentIdentity()).toMatchObject({ name: 'Cordis test host' })
+      expect(ctx.dsHarnessRemote.diagnostics()).toMatchObject({
         loaded: true,
         capabilities: expect.arrayContaining(['harness.remote.v1', 'harness.remote.transfer.v1']),
       })
     })
-    expect(ctx.dshRemote.currentIdentity()).toEqual(original)
+    expect(ctx.dsHarnessRemote.currentIdentity()).toEqual(original)
 
     expect(identityReadyWhenControlRegistered).toBe(false)
 
     await fiber.dispose()
-    expect(ctx.get('dshRemote')).toBeUndefined()
+    expect(ctx.get('dsHarnessRemote')).toBeUndefined()
     await ctx.fiber.dispose()
   })
 
@@ -220,17 +220,17 @@ describe('Cordis plugin lifecycle', () => {
     ctx.provide('typertGateway', typertGateway())
     const fiber = await ctx.plugin(remotePlugin, { ...disabledAgentDomains, deviceName: 'Cordis delayed connection host' })
 
-    expect(ctx.get('dshRemote')).toBeUndefined()
+    expect(ctx.get('dsHarnessRemote')).toBeUndefined()
     ctx.provide('connection', { rpc: { handle } } as never)
     await vi.waitFor(() => {
-      expect(ctx.dshRemote.currentIdentity()).toMatchObject({ name: 'Cordis delayed connection host' })
+      expect(ctx.dsHarnessRemote.currentIdentity()).toMatchObject({ name: 'Cordis delayed connection host' })
     })
     expect(handle).toHaveBeenCalledWith('/ds-harness-remote', expect.any(Function), {
       authority: 'loopback',
     })
 
     await fiber.dispose()
-    expect(ctx.get('dshRemote')).toBeUndefined()
+    expect(ctx.get('dsHarnessRemote')).toBeUndefined()
     await ctx.fiber.dispose()
   })
 
@@ -258,7 +258,7 @@ describe('Cordis plugin lifecycle', () => {
     } as never)
     const fiber = await ctx.plugin(remotePlugin, { ...disabledAgentDomains, deviceName: 'Cordis delayed rc.2 host' })
 
-    expect(ctx.get('dshRemote')).toBeUndefined()
+    expect(ctx.get('dsHarnessRemote')).toBeUndefined()
     await vi.waitFor(() => expect(handlers).toHaveLength(1))
     expect(handlers[0]?.channel).toBe('/ds-harness-remote')
     await expect(handlers[0]?.handler('status', {}, new AbortController().signal)).resolves.toMatchObject({
@@ -271,11 +271,11 @@ describe('Cordis plugin lifecycle', () => {
     })
     ctx.provide('apiProxy', {} as never)
     await new Promise(resolve => setTimeout(resolve, 0))
-    expect(ctx.get('dshRemote')).toBeUndefined()
+    expect(ctx.get('dsHarnessRemote')).toBeUndefined()
     expect(handlers[0]?.disposed).toBe(false)
 
     await fiber.dispose()
-    expect(ctx.get('dshRemote')).toBeUndefined()
+    expect(ctx.get('dsHarnessRemote')).toBeUndefined()
     await ctx.fiber.dispose()
   })
 
@@ -335,7 +335,7 @@ describe('Cordis plugin lifecycle', () => {
         ok: true,
         value: { applies: 'live' },
       })
-      expect(ctx.dshRemote.currentIdentity().deviceId).toBe(hostIdentity.deviceId)
+      expect(ctx.dsHarnessRemote.currentIdentity().deviceId).toBe(hostIdentity.deviceId)
       const statusAfter = await call('status')
       expect(statusAfter).toMatchObject({
         ok: true,
@@ -351,7 +351,7 @@ describe('Cordis plugin lifecycle', () => {
     }
   })
 
-  it('registers loopback control, remote tools, and live Server switching when another plugin already provides dshRemote services', async () => {
+  it('registers loopback control, remote tools, and live Server switching when another plugin already provides dsHarnessRemote services', async () => {
     const dshHome = await mkdtemp(join(tmpdir(), 'dsh-remote-service-conflict-'))
     directories.push(dshHome)
     vi.stubEnv('DSH_HOME', dshHome)
@@ -386,8 +386,8 @@ describe('Cordis plugin lifecycle', () => {
     const foreignFiber = await ctx.plugin({
       name: 'dsh-remote',
       apply(peerCtx: Context) {
-        peerCtx.provide('dshRemote', foreignHostService as never)
-        peerCtx.provide('dshRemoteClient', foreignClientService as never)
+        peerCtx.provide('dsHarnessRemote', foreignHostService as never)
+        peerCtx.provide('dsHarnessRemoteClient', foreignClientService as never)
       },
     })
     const fiber = await ctx.plugin(remotePlugin, config)
@@ -397,8 +397,8 @@ describe('Cordis plugin lifecycle', () => {
         expect(handler).toBeDefined()
         expect(registeredTools).toContain('remote_list_hosts')
       })
-      expect(ctx.get('dshRemote')).toBe(foreignHostService)
-      expect(ctx.get('dshRemoteClient')).toBe(foreignClientService)
+      expect(ctx.get('dsHarnessRemote')).toBe(foreignHostService)
+      expect(ctx.get('dsHarnessRemoteClient')).toBe(foreignClientService)
       await expect(call('status')).resolves.toMatchObject({
         ok: true,
         value: {
@@ -413,8 +413,8 @@ describe('Cordis plugin lifecycle', () => {
           applies: 'live',
         },
       })
-      expect(ctx.get('dshRemote')).toBe(foreignHostService)
-      expect(ctx.get('dshRemoteClient')).toBe(foreignClientService)
+      expect(ctx.get('dsHarnessRemote')).toBe(foreignHostService)
+      expect(ctx.get('dsHarnessRemoteClient')).toBe(foreignClientService)
 
       await foreignFiber.dispose()
       await expect(call('settings.server.set', { serverUrl: 'https://third.example.com/' })).resolves.toMatchObject({
@@ -424,8 +424,8 @@ describe('Cordis plugin lifecycle', () => {
           applies: 'live',
         },
       })
-      expect(ctx.dshRemote.currentIdentity()).toBeDefined()
-      expect(ctx.dshRemoteClient.status().serverUrl).toBe('https://third.example.com')
+      expect(ctx.dsHarnessRemote.currentIdentity()).toBeDefined()
+      expect(ctx.dsHarnessRemoteClient.status().serverUrl).toBe('https://third.example.com')
     } finally {
       await fiber.dispose()
       await foreignFiber.dispose()
